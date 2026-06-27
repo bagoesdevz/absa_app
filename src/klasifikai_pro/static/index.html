@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Klasifika.ai Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="/static/styles.css?v=pro-layout-5" />
+  </head>
+  <body>
+    <main class="min-h-screen">
+      <header class="app-header">
+        <div class="app-header-inner">
+          <div class="brand-lockup">
+            <div class="brand-mark">K</div>
+            <div class="min-w-0">
+              <h1 class="truncate text-lg font-semibold text-white sm:text-xl">Klasifika.ai Pro</h1>
+              <p class="truncate text-xs text-slate-400">ABSA model comparison and review intelligence</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <div class="mode-switch">
+              <button id="basicModeButton" data-mode-button="basic" class="mode-button active">Komparasi Model</button>
+              <button id="proModeButton" data-mode-button="pro" class="mode-button">Pro Managerial</button>
+            </div>
+            <button id="proAccessButton" class="pro-access-button">
+              <i data-lucide="shield-check" class="h-4 w-4"></i>
+              Pro Access
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <section class="app-layout">
+        <section class="pro-title-band hidden" data-page="pro">
+          <h2>Dashboard evaluasi perusahaan berbasis review publik</h2>
+        </section>
+
+        <div class="pro-top-shell">
+          <aside class="workspace-sidebar">
+            <section class="panel workflow-panel">
+              <div class="panel-title">
+                <span>Pipeline Control Hub</span>
+                <button id="resetDataset" class="icon-button danger" title="Reset dataset">
+                  <i data-lucide="trash-2"></i>
+                </button>
+              </div>
+              <p class="section-copy">
+                Aksi cepat untuk import file, pemetaan kolom, balancing, dan training model komparasi.
+              </p>
+              <div class="dataset-status-row">
+                <span id="datasetStatus" class="status-pill neutral">Belum ada dataset</span>
+                <span id="modelStatus" class="status-pill neutral">Model belum dilatih</span>
+              </div>
+
+              <div class="dataset-workbench">
+                <label class="dropzone dataset-dropzone" for="datasetFile">
+                  <i data-lucide="upload-cloud" class="h-10 w-10 text-orange-300"></i>
+                  <span class="font-medium text-white">Import File</span>
+                  <small id="fileName">CSV atau Excel</small>
+                </label>
+                <input id="datasetFile" class="sr-only" type="file" accept=".csv,.xlsx,.xls" />
+
+                <div class="dataset-controls">
+                  <div id="mappingPanel" class="mapping-panel hidden">
+                    <div>
+                      <label class="field-label" for="textColumn">Kolom ulasan</label>
+                      <select id="textColumn" class="field"></select>
+                    </div>
+                    <div>
+                      <label class="field-label" for="labelColumn">Kolom label</label>
+                      <select id="labelColumn" class="field"></select>
+                    </div>
+                  </div>
+
+                  <div class="ros-control">
+                    <div>
+                      <span class="ros-title">Random Over-Sampling</span>
+                      <span class="ros-caption">Seimbangkan kelas sentimen sebelum training</span>
+                    </div>
+                    <label class="switch">
+                      <input id="rosToggle" type="checkbox" checked />
+                      <span></span>
+                    </label>
+                  </div>
+                </div>
+
+                <button id="runPipeline" class="primary-button dataset-run-button">
+                  <i data-lucide="play"></i>
+                  Jalankan Pipeline
+                </button>
+
+                <div class="workflow-summary" id="pipelineProgress">
+                  <div class="progress-track"><div id="pipelineProgressFill" class="pipeline-progress-fill"></div></div>
+                  <span data-step="0"><b>1</b><small>Tahap 1</small></span>
+                  <span data-step="1"><b>2</b><small>Tahap 2</small></span>
+                  <span data-step="2"><b>3</b><small>Tahap 3</small></span>
+                </div>
+              </div>
+              <div id="pipelineStatus" class="pipeline-status-list"></div>
+            </section>
+          </aside>
+
+          <section class="pro-hero pro-pipeline-board hidden" data-page="pro">
+            <div class="pro-pipeline-heading">
+              <span>Pipeline Stage Monitor</span>
+              <p>Ikuti proses dari pembersihan teks sampai model komparasi siap digunakan.</p>
+            </div>
+            <div class="workflow-summary pro-workflow-summary">
+              <div class="progress-track"><div class="pipeline-progress-fill"></div></div>
+              <span data-step="0"><b>1</b><small>Tahap 1</small></span>
+              <span data-step="1"><b>2</b><small>Tahap 2</small></span>
+              <span data-step="2"><b>3</b><small>Tahap 3</small></span>
+            </div>
+            <div class="pipeline-status-list pro-pipeline-status"></div>
+            <div class="pro-stage-explanations">
+              <article>
+                <span>01</span>
+                <div>
+                  <strong>Tahap 1: Pembersihan Kata</strong>
+                  <p>Normalisasi teks ulasan, lowercase, penghapusan noise, dan stopwords agar dataset siap diproses.</p>
+                </div>
+              </article>
+              <article>
+                <span>02</span>
+                <div>
+                  <strong>Tahap 2: Pembobotan Chi-Square</strong>
+                  <p>Mengukur asosiasi token terhadap sentimen positif, negatif, dan netral untuk menemukan keyword pemicu.</p>
+                </div>
+              </article>
+              <article>
+                <span>03</span>
+                <div>
+                  <strong>Tahap 3: Pelatihan Model Komparasi</strong>
+                  <p>Menyiapkan Naive Bayes dan adapter IndoBERT lokal agar bisa digunakan pada uji kalimat serta analisis aspek.</p>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <section class="space-y-4" data-page="basic">
+          <section class="fintech-overview-grid">
+            <div class="dataset-health-card">
+              <div class="absolute right-0 top-0 h-36 w-36 rounded-full bg-orange-500/5 blur-3xl"></div>
+              <div class="relative">
+                <div class="flex flex-col justify-between gap-4 md:flex-row md:items-start">
+                  <div>
+                    <span class="eyebrow-label">Dataset Health & F1-Score Global</span>
+                    <h2 class="health-total"><span id="totalRows">0</span> <small>Ulasan aktif</small></h2>
+                    <p class="mt-2 text-sm leading-6 text-slate-400">Volume korpus, distribusi sentimen, dan kesiapan model komparasi dari dataset upload.</p>
+                  </div>
+                  <span id="balanceBadge" class="health-badge">Menunggu pipeline</span>
+                </div>
+
+                <div class="health-breakdown">
+                  <div class="metric metric-positive"><span>Positif</span><strong id="positiveRows">0</strong></div>
+                  <div class="metric metric-neutral"><span>Netral</span><strong id="neutralRows">0</strong></div>
+                  <div class="metric metric-negative"><span>Negatif</span><strong id="negativeRows">0</strong></div>
+                  <div class="metric metric-balanced"><span>Balanced Size</span><strong id="balancedRows">0</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="engine-accuracy-card">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Naive Bayes Accuracy vs IndoBERT Accuracy</h3>
+                <p class="mt-1 text-xs leading-5 text-slate-400">Indikator performa model berdasarkan sesi dataset aktif.</p>
+              </div>
+              <div class="engine-stack">
+                <div>
+                  <span><i class="bg-blue-500"></i> Engine A: Naive Bayes Acc</span>
+                  <strong id="nbAccuracy">84.2%</strong>
+                </div>
+                <div>
+                  <span><i class="bg-purple-500"></i> Engine B: IndoBERT Acc</span>
+                  <strong id="bertAccuracy">91.8%</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="grid gap-4">
+            <section class="panel">
+              <div class="panel-title">
+                <span>Top Keywords Model</span>
+                <span class="chip neutral">Chi-Square</span>
+              </div>
+              <p class="section-copy compact-copy">
+                Kata kunci dengan asosiasi tertinggi terhadap kelas sentimen pada dataset aktif.
+              </p>
+              <div id="keywordCloud" class="flex flex-wrap gap-2"></div>
+            </section>
+
+            <section class="panel basic-aspect-strip">
+              <div class="panel-title">
+                <span>Pilih Klaster Aspek Operasional</span>
+                <i data-lucide="move-horizontal" class="h-4 w-4 text-orange-300"></i>
+              </div>
+              <div id="basicAspectSlider" class="scrollbar-none flex snap-x gap-2 overflow-x-auto py-1"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-title">
+                <span>Kalimat yang Sering Muncul</span>
+                <i data-lucide="messages-square" class="h-4 w-4 text-orange-300"></i>
+              </div>
+              <p class="section-copy compact-copy">
+                Ringkasan contoh kalimat dominan per sentimen untuk memahami pola data latih.
+              </p>
+              <div class="space-y-3">
+                <div class="sentence-column sentence-positive">
+                  <h3 class="mb-2 text-sm font-semibold text-emerald-300">Positif</h3>
+                  <div id="basicPositiveList" class="space-y-2"></div>
+                </div>
+                <div class="sentence-column sentence-neutral">
+                  <h3 class="mb-2 text-sm font-semibold text-slate-300">Netral</h3>
+                  <div id="basicNeutralList" class="space-y-2"></div>
+                </div>
+                <div class="sentence-column sentence-negative">
+                  <h3 class="mb-2 text-sm font-semibold text-rose-300">Negatif</h3>
+                  <div id="basicNegativeList" class="space-y-2"></div>
+                </div>
+              </div>
+            </section>
+          </section>
+        </section>
+
+        <section class="comparison-panel" data-page="basic">
+          <div class="mb-4 flex items-center gap-2">
+            <i data-lucide="zap" class="h-5 w-5 text-orange-500"></i>
+            <h3 class="text-lg font-semibold text-white">Dual-Engine Sentence Testing (Uji Komparasi Model)</h3>
+          </div>
+
+          <p class="mb-4 text-sm leading-6 text-slate-400">
+            Masukkan kalimat uji coba tingkat sulit (sarkasme/negasi) untuk menguji ketajaman penalaran statistik Naive Bayes melawan arsitektur deep learning IndoBERT secara murni dari dataset.
+          </p>
+
+          <div class="mb-6 w-full">
+            <textarea
+              id="singleSentence"
+              rows="3"
+              class="comparison-input"
+              placeholder="Contoh: Wah, pelayanan obat di sini luar biasa sekali ya, antri dari pagi sampai sore sampai kaki mau patah..."
+            ></textarea>
+            <div class="mt-3 flex justify-center">
+              <button
+                id="analyzeSentence"
+                class="execute-button"
+              >
+                <i data-lucide="scale" class="h-4 w-4"></i>
+                Eksekusi Komparasi Model
+              </button>
+            </div>
+          </div>
+
+          <div id="singleResult" class="grid grid-cols-1 gap-6 lg:grid-cols-2"></div>
+        </section>
+
+        <section class="pro-content hidden space-y-4 lg:col-span-2" data-page="pro">
+          <section class="pro-kpi-grid">
+            <div class="metric"><span>Aspek Terkuat</span><strong id="topPositiveAspect">-</strong></div>
+            <div class="metric"><span>Aspek Berisiko</span><strong id="topNegativeAspect">-</strong></div>
+            <div class="metric"><span>Prioritas</span><strong id="priorityAspect">-</strong></div>
+            <div class="metric"><span>Source Ready</span><strong id="sourceReady">GMaps/GForm/Sosmed</strong></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title">
+              <span>Aspect Explorer</span>
+              <div class="flex gap-2">
+                <button id="dragHint" class="icon-button" title="Drag slider">
+                  <i data-lucide="move-horizontal"></i>
+                </button>
+              </div>
+            </div>
+            <div id="aspectSlider" class="scrollbar-none flex snap-x gap-2 overflow-x-auto py-2"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title">
+              <span>Pilih Aspek untuk Diidentifikasi</span>
+              <div class="flex gap-2">
+                <button id="selectAllAspects" class="pager">Semua</button>
+                <button id="clearSelectedAspects" class="pager">Reset</button>
+              </div>
+            </div>
+            <p class="mb-3 text-sm leading-6 text-slate-400">
+              Pilih satu atau beberapa aspek dari dataset upload untuk melihat diagnosis yang lebih spesifik.
+            </p>
+            <div id="proAspectChecklist" class="flex flex-wrap gap-2"></div>
+            <div id="selectedAspectSummary" class="mt-3 text-xs text-slate-500"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title">
+              <span>Managerial Aspect Insight</span>
+              <i data-lucide="briefcase-business" class="h-4 w-4 text-orange-300"></i>
+            </div>
+            <div id="managerialInsight" class="grid gap-3 lg:grid-cols-3"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title">
+              <span>Penilaian Detail Per Aspek</span>
+              <i data-lucide="scan-search" class="h-4 w-4 text-orange-300"></i>
+            </div>
+            <div id="aspectDetailGrid" class="grid gap-4 xl:grid-cols-2"></div>
+          </section>
+
+          <section class="grid gap-4 xl:grid-cols-[1.1fr_.9fr]">
+            <div class="panel min-h-[460px]">
+              <div class="panel-title">
+                <span>Master Corpus & Label Audit</span>
+                <select id="pageSize" class="field compact">
+                  <option value="5">5 baris</option>
+                  <option value="10" selected>10 baris</option>
+                </select>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="corpus-table">
+                  <thead>
+                    <tr>
+                      <th>Aspek</th>
+                      <th>Sentimen</th>
+                      <th>Ulasan</th>
+                      <th>Koreksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="corpusBody"></tbody>
+                </table>
+              </div>
+              <div class="mt-3 flex items-center justify-between text-sm text-slate-400">
+                <span id="pageInfo">0 data</span>
+                <div class="flex gap-2">
+                  <button id="prevPage" class="pager">Previous</button>
+                  <button id="nextPage" class="pager">Next</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <section class="panel">
+                <div class="panel-title">
+                  <span>Top Keywords Cloud</span>
+                  <span id="selectedAspectLabel" class="chip neutral">Semua aspek</span>
+                </div>
+                <div id="proKeywordCloud" class="flex flex-wrap gap-2"></div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-title">
+                  <span>AI Targeted Action Plan</span>
+                  <i data-lucide="clipboard-check" class="h-4 w-4 text-emerald-300"></i>
+                </div>
+                <p id="actionPlan" class="text-sm leading-6 text-slate-300">Belum ada rekomendasi.</p>
+              </section>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title"><span>Daftar Kalimat Operasional Berulang</span></div>
+            <div class="grid gap-4 md:grid-cols-3">
+              <div>
+                <h3 class="mb-2 text-sm font-semibold text-rose-300">Keluhan</h3>
+                <div id="negativeList" class="space-y-2"></div>
+              </div>
+              <div>
+                <h3 class="mb-2 text-sm font-semibold text-slate-300">Netral</h3>
+                <div id="neutralList" class="space-y-2"></div>
+              </div>
+              <div>
+                <h3 class="mb-2 text-sm font-semibold text-emerald-300">Apresiasi</h3>
+                <div id="positiveList" class="space-y-2"></div>
+              </div>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

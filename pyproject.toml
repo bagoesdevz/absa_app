@@ -1,0 +1,10 @@
+[project]
+name = "absa-healthcare-dashboard"
+version = "0.1.0"
+description = "MVP dashboard ABSA layanan rumah sakit berbasis Google Maps reviews."
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
